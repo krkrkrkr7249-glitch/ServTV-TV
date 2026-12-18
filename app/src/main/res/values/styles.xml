@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#041A13</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorPrimary">#D4AF5A</item>
+        <item name="android:colorPrimaryDark">#041A13</item>
+        <item name="android:colorAccent">#E5C470</item>
+    </style>
+</resources>
