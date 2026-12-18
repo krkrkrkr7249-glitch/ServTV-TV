@@ -3,6 +3,7 @@ package com.servtv.tv
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -15,6 +16,9 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -23,6 +27,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.annotation.OptIn
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -45,6 +50,9 @@ import java.util.concurrent.Executors
 @OptIn(UnstableApi::class)
 class MainActivity : AppCompatActivity() {
 
+    private val remoteUiUrl = "https://krkrkrkr7249-glitch.github.io/ServTV-TV/"
+    private val localFallbackUrl = "file:///android_asset/tv.html"
+
     private val hostUrl: String by lazy {
         String(Base64.decode("aHR0cDovL3NlcnZ0di54eXo=", Base64.DEFAULT), Charsets.UTF_8)
     }
@@ -62,6 +70,7 @@ class MainActivity : AppCompatActivity() {
     private var exoPlayer: ExoPlayer? = null
     private var isPlayerVisible = false
     private var isInputFocused = false
+    private var usedFallback = false
 
     private var currentStreamId = ""
     private var currentType = ""
@@ -92,7 +101,7 @@ class MainActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#041A13"))
+            setBackgroundColor(Color.parseColor("#050908"))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -104,7 +113,7 @@ class MainActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            setBackgroundColor(Color.parseColor("#041A13"))
+            setBackgroundColor(Color.parseColor("#050908"))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.databaseEnabled = true
@@ -115,8 +124,34 @@ class MainActivity : AppCompatActivity() {
             settings.mediaPlaybackRequiresUserGesture = false
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
-            webViewClient = WebViewClient()
+            settings.textZoom = 100
+            settings.cacheMode = WebSettings.LOAD_NO_CACHE
             webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+                @Suppress("DEPRECATION")
+                override fun onReceivedError(view: WebView?, errorCode: Int, description: String?, failingUrl: String?) {
+                    if (!usedFallback && failingUrl == remoteUiUrl) {
+                        usedFallback = true
+                        view?.loadUrl(localFallbackUrl)
+                    }
+                }
+
+                @RequiresApi(Build.VERSION_CODES.M)
+                override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                    if (!usedFallback && request?.isForMainFrame == true) {
+                        usedFallback = true
+                        view?.loadUrl(localFallbackUrl)
+                    }
+                }
+
+                @RequiresApi(Build.VERSION_CODES.M)
+                override fun onReceivedHttpError(view: WebView?, request: WebResourceRequest?, errorResponse: WebResourceResponse?) {
+                    if (!usedFallback && request?.isForMainFrame == true && (errorResponse?.statusCode ?: 200) >= 400) {
+                        usedFallback = true
+                        view?.loadUrl(localFallbackUrl)
+                    }
+                }
+            }
             addJavascriptInterface(TvBridge(), "ServBridge")
         }
 
@@ -125,7 +160,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(playerContainer)
         setContentView(root)
 
-        webView.loadUrl("file:///android_asset/tv.html")
+        webView.loadUrl(remoteUiUrl)
     }
 
     private fun setupPlayerOverlay() {
@@ -151,18 +186,18 @@ class MainActivity : AppCompatActivity() {
         playerSpinner = ProgressBar(this).apply {
             isIndeterminate = true
             visibility = View.GONE
-            layoutParams = FrameLayout.LayoutParams(dp(56), dp(56), Gravity.CENTER)
+            layoutParams = FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER)
         }
 
         val hudBg = GradientDrawable(
             GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(Color.parseColor("#EE041A13"), Color.parseColor("#B8041A13"), Color.TRANSPARENT)
+            intArrayOf(Color.parseColor("#F0050908"), Color.parseColor("#B8050908"), Color.TRANSPARENT)
         )
 
         hudOverlay = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = hudBg
-            setPadding(dp(42), dp(36), dp(42), dp(28))
+            setPadding(dp(36), dp(30), dp(36), dp(22))
             gravity = Gravity.END
             visibility = View.GONE
             layoutParams = FrameLayout.LayoutParams(
@@ -173,28 +208,28 @@ class MainActivity : AppCompatActivity() {
         }
 
         hudTitle = TextView(this).apply {
-            setTextColor(Color.parseColor("#F5E2A8"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+            setTextColor(Color.parseColor("#F3D98B"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f)
             gravity = Gravity.END
         }
 
         hudStatus = TextView(this).apply {
             setTextColor(Color.parseColor("#10B981"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             gravity = Gravity.END
-            setPadding(0, dp(4), 0, dp(4))
+            setPadding(0, dp(3), 0, dp(3))
         }
 
         hudTime = TextView(this).apply {
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             gravity = Gravity.END
-            setPadding(0, dp(2), 0, dp(8))
+            setPadding(0, dp(2), 0, dp(6))
         }
 
         hudHints = TextView(this).apply {
             setTextColor(Color.parseColor("#D4AF5A"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             gravity = Gravity.END
         }
 
@@ -214,7 +249,7 @@ class MainActivity : AppCompatActivity() {
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15000)
             .setReadTimeoutMs(25000)
-            .setUserAgent("ServTV-TV/1.0")
+            .setUserAgent("ServTV-TV/2.0")
 
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(httpFactory))
@@ -386,28 +421,22 @@ class MainActivity : AppCompatActivity() {
                 }
                 KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
                     if (isDown) {
-                        if (currentType == "live") {
-                            showHud("بث مباشر")
-                        } else {
-                            exoPlayer?.let { p ->
-                                val target = (p.currentPosition + 15000L).coerceAtMost(p.duration.coerceAtLeast(0L))
-                                p.seekTo(target)
-                                showHud("+15 ثانية")
-                            }
+                        if (currentType == "live") showHud("بث مباشر")
+                        else exoPlayer?.let { p ->
+                            val target = (p.currentPosition + 15000L).coerceAtMost(p.duration.coerceAtLeast(0L))
+                            p.seekTo(target)
+                            showHud("+15 ثانية")
                         }
                     }
                     return true
                 }
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> {
                     if (isDown) {
-                        if (currentType == "live") {
-                            showHud("بث مباشر")
-                        } else {
-                            exoPlayer?.let { p ->
-                                val target = (p.currentPosition - 15000L).coerceAtLeast(0L)
-                                p.seekTo(target)
-                                showHud("-15 ثانية")
-                            }
+                        if (currentType == "live") showHud("بث مباشر")
+                        else exoPlayer?.let { p ->
+                            val target = (p.currentPosition - 15000L).coerceAtLeast(0L)
+                            p.seekTo(target)
+                            showHud("-15 ثانية")
                         }
                     }
                     return true
@@ -504,7 +533,7 @@ class MainActivity : AppCompatActivity() {
                         requestMethod = "GET"
                         connectTimeout = 15000
                         readTimeout = 30000
-                        setRequestProperty("User-Agent", "ServTV-TV/1.0")
+                        setRequestProperty("User-Agent", "ServTV-TV/2.0")
                         instanceFollowRedirects = true
                     }
                     val code = conn.responseCode
