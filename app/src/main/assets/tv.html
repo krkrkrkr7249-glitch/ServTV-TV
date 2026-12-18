@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ServTV — SERV X BARQ</title>
+<style>
+  :root {
+    --bg-deep: #041A13;
+    --bg-panel: #07241B;
+    --bg-card: #0B2E22;
+    --bg-card-hover: #103D2E;
+    --gold: #D4AF5A;
+    --gold-bright: #F0D283;
+    --emerald: #10B981;
+    --text-main: #F7F5EE;
+    --text-muted: #9DB5AC;
+    --danger: #EF4444;
+    --border-soft: rgba(212, 175, 90, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 20% 20%, #0B2E22 0%, #041A13 70%);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Focus Ring */
+  .tv-focus {
+    outline: none !important;
+    border-color: var(--gold-bright) !important;
+    box-shadow: 0 0 0 3px var(--gold-bright), 0 10px 28px rgba(212, 175, 90, 0.32) !important;
+    transform: scale(1.035);
+    z-index: 10;
+  }
+
+  /* ================= LOGIN SCREEN ================= */
+  #loginScreen {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 35%, rgba(212, 175, 90, 0.14) 0%, rgba(4, 26, 19, 0.96) 62%);
+  }
+
+  .login-card {
+    width: 480px;
+    background: rgba(7, 36, 27, 0.94);
+    border: 1.5px solid rgba(212, 175, 90, 0.35);
+    border-radius: 22px;
+    padding: 36px 40px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 90, 0.45);
+    background: rgba(212, 175, 90, 0.08);
+    color: var(--gold-bright);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+  }
+
+  .login-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    margin-bottom: 6px;
+  }
+
+  .login-sub {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 26px;
+  }
+
+  .field-wrap {
+    text-align: right;
+    margin-bottom: 16px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 14px;
+    color: var(--gold);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .tv-input {
+    width: 100%;
+    height: 52px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-soft);
+    background: #041A13;
+    color: #fff;
+    font-size: 18px;
+    padding: 0 16px;
+    direction: ltr;
+    text-align: left;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .btn-gold {
+    width: 100%;
+    height: 54px;
+    margin-top: 10px;
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #D4AF5A 0%, #B88B32 100%);
+    color: #041A13;
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .login-error {
+    min-height: 22px;
+    margin-top: 14px;
+    font-size: 14px;
+    color: #FCA5A5;
+  }
+
+  .login-hint {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ================= MAIN TV LAYOUT ================= */
+  #appScreen {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+  }
+
+  /* Right Sidebar */
+  .sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #051F17 0%, #03130E 100%);
+    border-left: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 14px;
+    gap: 8px;
+  }
+
+  .side-logo {
+    text-align: center;
+    padding-bottom: 18px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .side-logo h1 {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    letter-spacing: 1px;
+  }
+
+  .side-logo span {
+    display: block;
+    font-size: 11px;
+    color: var(--emerald);
+    letter-spacing: 2px;
+    margin-top: 3px;
+    font-weight: 700;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    color: var(--text-muted);
+    font-size: 17px;
+    font-weight: 700;
+    transition: all 0.14s ease;
+    cursor: pointer;
+  }
+
+  .nav-item .nav-icon {
+    font-size: 20px;
+    width: 26px;
+    text-align: center;
+  }
+
+  .nav-item.active {
+    background: rgba(212, 175, 90, 0.14);
+    color: var(--gold-bright);
+    border-color: rgba(212, 175, 90, 0.35);
+  }
+
+  .side-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Categories Column */
+  .cat-col {
+    width: 240px;
+    flex-shrink: 0;
+    background: rgba(6, 29, 22, 0.88);
+    border-left: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .cat-header {
+    padding: 18px 16px 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--gold);
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cat-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cat-list::-webkit-scrollbar,
+  .grid-scroll::-webkit-scrollbar,
+  .ep-list::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .cat-list::-webkit-scrollbar-thumb,
+  .grid-scroll::-webkit-scrollbar-thumb,
+  .ep-list::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 90, 0.35);
+    border-radius: 10px;
+  }
+
+  .cat-item {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.12s ease;
+  }
+
+  .cat-item.selected {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #A7F3D0;
+  }
+
+  /* Main Content Area */
+  .main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .topbar {
+    height: 66px;
+    flex-shrink: 0;
+    padding: 0 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-soft);
+    background: rgba(4, 26, 19, 0.72);
+  }
+
+  .topbar-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .topbar-count {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #6EE7B7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  .topbar-clock {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .grid-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 36px;
+  }
+
+  /* Poster Grid (Movies & Series) */
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+  }
+
+  .poster-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    position: relative;
+  }
+
+  .poster-img-wrap {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: #062118;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .poster-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .badge-rating {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(4, 26, 19, 0.88);
+    border: 1px solid rgba(212, 175, 90, 0.5);
+    color: var(--gold-bright);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 8px;
+  }
+
+  .badge-resume {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(16, 185, 129, 0.92);
+    color: #041A13;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .poster-title {
+    padding: 10px 10px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+
+  /* Live Channels Grid */
+  .live-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .live-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .live-logo {
+    width: 62px;
+    height: 62px;
+    border-radius: 12px;
+    background: #041A13;
+    border: 1px solid var(--border-soft);
+    object-fit: contain;
+    flex-shrink: 0;
+    padding: 4px;
+  }
+
+  .live-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .live-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 5px;
+  }
+
+  .live-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #6EE7B7;
+    background: rgba(16, 185, 129, 0.15);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Search Panel */
+  .search-bar-box {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .search-bar-box input {
+    flex: 1;
+    height: 54px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-soft);
+    background: #062118;
+    color: #fff;
+    font-size: 18px;
+    padding: 0 18px;
+  }
+
+  .search-btn {
+    width: 150px;
+    height: 54px;
+    border-radius: 12px;
+    border: 1.5px solid var(--gold);
+    background: linear-gradient(135deg, #D4AF5A, #B88B32);
+    color: #041A13;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  /* Account Panel */
+  .account-wrap {
+    max-width: 680px;
+    margin: 16px auto;
+    background: rgba(7, 36, 27, 0.9);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 28px 32px;
+  }
+
+  .acc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .acc-stat {
+    background: #041A13;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .acc-stat .k {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .acc-stat .v {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+
+  .acc-actions {
+    display: flex;
+    gap: 14px;
+  }
+
+  .btn-outline {
+    flex: 1;
+    height: 52px;
+    border-radius: 12px;
+    border: 1.5px solid var(--gold);
+    background: rgba(212, 175, 90, 0.12);
+    color: var(--gold-bright);
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .btn-danger {
+    flex: 1;
+    height: 52px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(239, 68, 68, 0.6);
+    background: rgba(239, 68, 68, 0.16);
+    color: #FCA5A5;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  /* ================= DETAILS MODAL ================= */
+  #detailModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 12, 9, 0.93);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 1020px;
+    max-height: 90vh;
+    background: linear-gradient(160deg, #092B20 0%, #041A13 100%);
+    border: 1.5px solid rgba(212, 175, 90, 0.45);
+    border-radius: 22px;
+    padding: 28px;
+    display: flex;
+    gap: 28px;
+    overflow: hidden;
+  }
+
+  .modal-poster {
+    width: 240px;
+    height: 360px;
+    border-radius: 16px;
+    object-fit: cover;
+    border: 1.5px solid var(--border-soft);
+    background: #041A13;
+    flex-shrink: 0;
+  }
+
+  .modal-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .modal-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    margin-bottom: 10px;
+  }
+
+  .modal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .meta-pill {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(212, 175, 90, 0.14);
+    color: var(--gold-bright);
+    border: 1px solid rgba(212, 175, 90, 0.35);
+  }
+
+  .modal-plot {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    max-height: 96px;
+    overflow: hidden;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .modal-btn {
+    padding: 13px 24px;
+    border-radius: 12px;
+    border: 1.5px solid var(--gold);
+    font-size: 17px;
+    font-weight: 800;
+    background: rgba(212, 175, 90, 0.12);
+    color: var(--gold-bright);
+  }
+
+  .modal-btn.primary {
+    background: linear-gradient(135deg, #D4AF5A, #B88B32);
+    color: #041A13;
+  }
+
+  .seasons-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    flex-shrink: 0;
+  }
+
+  .season-tab {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-soft);
+    background: #041A13;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .season-tab.active {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: var(--emerald);
+    color: #A7F3D0;
+  }
+
+  .ep-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px;
+  }
+
+  .ep-item {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-soft);
+    background: rgba(255, 255, 255, 0.03);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* Loading & Empty States */
+  .center-msg {
+    width: 100%;
+    padding: 70px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid rgba(212, 175, 90, 0.2);
+    border-top-color: var(--gold-bright);
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(4, 26, 19, 0.96);
+    border: 1.5px solid var(--gold);
+    color: var(--gold-bright);
+    padding: 12px 26px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    z-index: 300;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<section id="loginScreen">
+  <div class="login-card">
+    <div class="brand-badge">⚡ SERV X BARQ ⚡</div>
+    <div class="login-title">ServTV للشاشات</div>
+    <div class="login-sub">أدخل بيانات اشتراكك للبدء فوراً</div>
+
+    <div class="field-wrap">
+      <label class="field-label">اسم المستخدم</label>
+      <input id="inUser" class="tv-input" type="text" placeholder="Username" autocomplete="off" />
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">كلمة المرور</label>
+      <input id="inPass" class="tv-input" type="password" placeholder="Password" autocomplete="off" />
+    </div>
+
+    <button id="btnLogin" class="btn-gold">تسجيل الدخول</button>
+    <div id="loginErr" class="login-error"></div>
+    <div class="login-hint">استخدم أسهم الريموت للتنقل وزر OK للكتابة أو التأكيد</div>
+  </div>
+</section>
+
+<!-- MAIN TV APP -->
+<section id="appScreen" class="hidden">
+  <aside class="sidebar">
+    <div class="side-logo">
+      <h1>ServTV</h1>
+      <span>SERV X BARQ</span>
+    </div>
+    <div class="nav-item active" data-tab="live"><span class="nav-icon">📺</span>البث المباشر</div>
+    <div class="nav-item" data-tab="movies"><span class="nav-icon">🎬</span>الأفلام</div>
+    <div class="nav-item" data-tab="series"><span class="nav-icon">🎞️</span>المسلسلات</div>
+    <div class="nav-item" data-tab="favs"><span class="nav-icon">⭐</span>المفضلة</div>
+    <div class="nav-item" data-tab="search"><span class="nav-icon">🔍</span>البحث</div>
+    <div class="nav-item" data-tab="account"><span class="nav-icon">👤</span>الحساب</div>
+    <div class="side-footer">v1.0 • Android TV</div>
+  </aside>
+
+  <aside id="catCol" class="cat-col">
+    <div class="cat-header">
+      <span>الأقسام</span>
+      <span id="catCount">0</span>
+    </div>
+    <div id="catList" class="cat-list"></div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span id="pageTitle">البث المباشر</span>
+        <span id="pageCount" class="topbar-count">0</span>
+      </div>
+      <div class="topbar-clock">
+        <span id="userLabel"></span>
+        <span id="clockText"></span>
+      </div>
+    </header>
+    <div id="contentScroll" class="grid-scroll"></div>
+  </main>
+</section>
+
+<!-- DETAILS MODAL -->
+<div id="detailModal" class="hidden">
+  <div class="modal-card">
+    <img id="mPoster" class="modal-poster" src="" alt="" />
+    <div class="modal-body">
+      <div id="mTitle" class="modal-title"></div>
+      <div id="mMeta" class="modal-meta"></div>
+      <div id="mPlot" class="modal-plot"></div>
+      <div id="mActions" class="modal-actions"></div>
+      <div id="mSeasons" class="seasons-row hidden"></div>
+      <div id="mEpisodes" class="ep-list hidden"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script>
+(function () {
+  const PLACEHOLDER_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">' +
+    '<rect width="300" height="450" fill="#062118"/>' +
+    '<rect x="14" y="14" width="272" height="422" rx="14" fill="none" stroke="#D4AF5A" stroke-opacity="0.35" stroke-width="2"/>' +
+    '<text x="150" y="230" fill="#D4AF5A" font-family="sans-serif" font-size="34" font-weight="bold" text-anchor="middle">ServTV</text>' +
+    '</svg>'
+  );
+
+  const hasBridge = typeof window.ServBridge !== 'undefined';
+  const apiCallbacks = {};
+  let cbCounter = 0;
+
+  const state = {
+    screen: 'login', // login | app | modal
+    zone: 'login',   // login | sidebar | cats | grid | search | account | modal-actions | modal-seasons | modal-eps
+    tab: 'live',
+    user: '',
+    pass: '',
+    userInfo: null,
+    loginIdx: 0,
+    sideIdx: 0,
+    catIdx: 0,
+    selectedCatId: '',
+    gridIdx: 0,
+    renderedLimit: 60,
+    categories: { live: null, movies: null, series: null },
+    streamsCache: {},
+    currentItems: [],
+    activeLiveList: [],
+    activeLiveIndex: -1,
+    favs: [],
+    resumeMap: {},
+    searchQuery: '',
+    searchFocus: 0, // 0=input, 1=btn
+    accIdx: 0,
+    modalData: null,
+    modalSeasonKeys: [],
+    modalActiveSeason: '',
+    modalEpisodes: [],
+    modalZone: 'modal-actions',
+    modalActIdx: 0,
+    modalSeaIdx: 0,
+    modalEpIdx: 0,
+    lastBackTs: 0,
+    savedZoneBeforeModal: 'grid'
+  };
+
+  // ---------- Bridge Helpers ----------
+  function savePref(k, v) {
+    try {
+      if (hasBridge) ServBridge.savePref(k, v);
+      else localStorage.setItem('servtv_' + k, v);
+    } catch (e) {}
+  }
+
+  function loadPref(k) {
+    try {
+      if (hasBridge) return ServBridge.loadPref(k) || '';
+      return localStorage.getItem('servtv_' + k) || '';
+    } catch (e) { return ''; }
+  }
+
+  function setInputMode(active) {
+    try { if (hasBridge) ServBridge.setInputMode(!!active); } catch (e) {}
+  }
+
+  function decodeB64Utf8(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(bytes);
+    return decodeURIComponent(escape(bin));
+  }
+
+  function apiCall(extraParams) {
+    return new Promise((resolve, reject) => {
+      const id = 'cb_' + (++cbCounter);
+      apiCallbacks[id] = { resolve, reject };
+      if (hasBridge) {
+        ServBridge.apiRequest(id, state.user, state.pass, extraParams || '');
+      } else {
+        reject(new Error('يجب تشغيل التطبيق على جهاز أندرويد'));
+      }
+    });
+  }
+
+  window.__servApiDone = function (id, ok, b64) {
+    const cb = apiCallbacks[id];
+    if (!cb) return;
+    delete apiCallbacks[id];
+    try {
+      const txt = decodeB64Utf8(b64 || '');
+      if (!ok) return cb.reject(new Error(txt || 'فشل الاتصال بالسيرفر'));
+      cb.resolve(JSON.parse(txt));
+    } catch (err) {
+      cb.reject(new Error('استجابة غير صالحة من السيرفر'));
+    }
+  };
+
+  window.__onPlayerClosed = function (streamId, posMs, durMs) {
+    if (streamId && durMs > 0) {
+      if (posMs > 5000 && posMs < durMs - 15000) {
+        state.resumeMap[streamId] = posMs;
+      } else if (posMs >= durMs - 15000) {
+        delete state.resumeMap[streamId];
+      }
+      savePref('resume', JSON.stringify(state.resumeMap));
+    }
+    applyFocus();
+  };
+
+  window.__switchChannel = function (delta) {
+    if (!state.activeLiveList.length) return;
+    let next = state.activeLiveIndex + delta;
+    if (next < 0) next = state.activeLiveList.length - 1;
+    if (next >= state.activeLiveList.length) next = 0;
+    state.activeLiveIndex = next;
+    const ch = state.activeLiveList[next];
+    if (ch && hasBridge) {
+      ServBridge.playStream('live', String(ch.stream_id), 'm3u8', ch.name || 'بث مباشر', state.user, state.pass, 0);
+    }
+  };
+
+  function escHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clockText').textContent = h + ':' + m;
+  }
+  setInterval(updateClock, 15000);
+  updateClock();
+
+  // ---------- Storage Init ----------
+  function loadLocalData() {
+    try { state.favs = JSON.parse(loadPref('favs') || '[]') || []; } catch (e) { state.favs = []; }
+    try { state.resumeMap = JSON.parse(loadPref('resume') || '{}') || {}; } catch (e) { state.resumeMap = {}; }
+  }
+
+  function isFav(type, id) {
+    return state.favs.some(f => f.type === type && String(f.id) === String(id));
+  }
+
+  function toggleFav(item) {
+    const idx = state.favs.findIndex(f => f.type === item.type && String(f.id) === String(item.id));
+    if (idx >= 0) {
+      state.favs.splice(idx, 1);
+      showToast('تمت الإزالة من المفضلة');
+    } else {
+      state.favs.unshift(item);
+      showToast('تمت الإضافة إلى المفضلة ⭐');
+    }
+    savePref('favs', JSON.stringify(state.favs));
+  }
+
+  // ---------- Login ----------
+  const loginEls = [
+    document.getElementById('inUser'),
+    document.getElementById('inPass'),
+    document.getElementById('btnLogin')
+  ];
+
+  [loginEls[0], loginEls[1]].forEach((inp, idx) => {
+    inp.addEventListener('blur', () => setInputMode(false));
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        inp.blur();
+        setInputMode(false);
+        state.loginIdx = idx + 1;
+        applyFocus();
+      }
+    });
+  });
+
+  document.getElementById('btnLogin').addEventListener('click', doLogin);
+
+  async function doLogin() {
+    const u = loginEls[0].value.trim();
+    const p = loginEls[1].value.trim();
+    const errEl = document.getElementById('loginErr');
+    if (!u || !p) {
+      errEl.textContent = 'الرجاء إدخال اسم المستخدم وكلمة المرور';
+      return;
+    }
+    errEl.textContent = 'جاري التحقق من الاشتراك...';
+    state.user = u;
+    state.pass = p;
+    try {
+      const data = await apiCall('');
+      if (!data || !data.user_info || Number(data.user_info.auth) !== 1) {
+        errEl.textContent = 'بيانات الدخول غير صحيحة أو الاشتراك منتهي';
+        return;
+      }
+      state.userInfo = data.user_info;
+      savePref('creds', JSON.stringify({ u, p }));
+      errEl.textContent = '';
+      enterApp();
+    } catch (e) {
+      errEl.textContent = e.message || 'تعذر الاتصال بالسيرفر، تأكد من الإنترنت';
+    }
+  }
+
+  function enterApp() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+    document.getElementById('userLabel').textContent = state.user;
+    state.screen = 'app';
+    state.zone = 'sidebar';
+    state.sideIdx = 0;
+    switchTab('live');
+  }
+
+  // ---------- Tabs & Categories ----------
+  const navNodes = Array.from(document.querySelectorAll('.nav-item'));
+  navNodes.forEach((n, idx) => {
+    n.addEventListener('click', () => {
+      state.sideIdx = idx;
+      switchTab(n.dataset.tab);
+    });
+  });
+
+  async function switchTab(tab) {
+    state.tab = tab;
+    navNodes.forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+
+    const catCol = document.getElementById('catCol');
+    const titles = {
+      live: 'البث المباشر',
+      movies: 'الأفلام',
+      series: 'المسلسلات',
+      favs: 'المفضلة',
+      search: 'البحث الشامل',
+      account: 'بيانات الحساب'
+    };
+    document.getElementById('pageTitle').textContent = titles[tab] || tab;
+
+    if (tab === 'live' || tab === 'movies' || tab === 'series') {
+      catCol.classList.remove('hidden');
+      await loadCategories(tab);
+    } else {
+      catCol.classList.add('hidden');
+      if (tab === 'favs') renderFavorites();
+      if (tab === 'search') renderSearchView();
+      if (tab === 'account') renderAccountView();
+    }
+    applyFocus();
+  }
+
+  async function loadCategories(tab) {
+    const catListEl = document.getElementById('catList');
+    const contentEl = document.getElementById('contentScroll');
+
+    if (!state.categories[tab]) {
+      catListEl.innerHTML = '<div class="center-msg"><div class="spinner"></div>جاري التحميل...</div>';
+      contentEl.innerHTML = '<div class="center-msg"><div class="spinner"></div>جاري تحميل الأقسام...</div>';
+      const actionMap = {
+        live: 'action=get_live_categories',
+        movies: 'action=get_vod_categories',
+        series: 'action=get_series_categories'
+      };
+      try {
+        const res = await apiCall(actionMap[tab]);
+        state.categories[tab] = Array.isArray(res) ? res : [];
+      } catch (e) {
+        catListEl.innerHTML = '<div class="center-msg">تعذر تحميل الأقسام</div>';
+        return;
+      }
+    }
+
+    const cats = state.categories[tab];
+    document.getElementById('catCount').textContent = cats.length;
+    catListEl.innerHTML = cats.map((c, idx) =>
+      '<div class="cat-item" data-cidx="' + idx + '">' + escHtml(c.category_name) + '</div>'
+    ).join('');
+
+    Array.from(catListEl.children).forEach((el, idx) => {
+      el.addEventListener('click', () => {
+        state.catIdx = idx;
+        selectCategory(tab, idx);
+      });
+    });
+
+    state.catIdx = 0;
+    if (cats.length > 0) {
+      await selectCategory(tab, 0);
+    } else {
+      state.currentItems = [];
+      contentEl.innerHTML = '<div class="center-msg">لا توجد أقسام متاحة</div>';
+    }
+  }
+
+  async function selectCategory(tab, idx) {
+    const cats = state.categories[tab] || [];
+    const cat = cats[idx];
+    if (!cat) return;
+
+    state.selectedCatId = cat.category_id;
+    document.querySelectorAll('#catList .cat-item').forEach((el, i) => {
+      el.classList.toggle('selected', i === idx);
+    });
+
+    const cacheKey = tab + '_' + cat.category_id;
+    const contentEl = document.getElementById('contentScroll');
+
+    if (!state.streamsCache[cacheKey]) {
+      contentEl.innerHTML = '<div class="center-msg"><div class="spinner"></div>جاري جلب المحتوى...</div>';
+      const act = tab === 'live'
+        ? 'action=get_live_streams&category_id=' + encodeURIComponent(cat.category_id)
+        : tab === 'movies'
+          ? 'action=get_vod_streams&category_id=' + encodeURIComponent(cat.category_id)
+          : 'action=get_series&category_id=' + encodeURIComponent(cat.category_id);
+      try {
+        const list = await apiCall(act);
+        state.streamsCache[cacheKey] = Array.isArray(list) ? list : [];
+      } catch (e) {
+        contentEl.innerHTML = '<div class="center-msg">حدث خطأ في جلب القائمة</div>';
+        return;
+      }
+    }
+
+    state.currentItems = state.streamsCache[cacheKey];
+    state.gridIdx = 0;
+    state.renderedLimit = 60;
+    document.getElementById('pageTitle').textContent = cat.category_name;
+    document.getElementById('pageCount').textContent = state.currentItems.length;
+    renderCurrentGrid();
+  }
+
+  function renderCurrentGrid(appendOnly) {
+    const contentEl = document.getElementById('contentScroll');
+    const items = state.currentItems;
+    if (!items.length) {
+      contentEl.innerHTML = '<div class="center-msg">لا يوجد محتوى في هذا القسم</div>';
+      return;
+    }
+
+    const slice = items.slice(0, state.renderedLimit);
+    const isLive = state.tab === 'live';
+
+    if (!appendOnly) {
+      contentEl.innerHTML = '<div id="itemsGrid" class="' + (isLive ? 'live-grid' : 'poster-grid') + '"></div>';
+    }
+    const grid = document.getElementById('itemsGrid');
+    const startIdx = appendOnly ? grid.children.length : 0;
+    const frag = document.createDocumentFragment();
+
+    for (let i = startIdx; i < slice.length; i++) {
+      const it = slice[i];
+      const card = document.createElement('div');
+      card.dataset.gidx = i;
+
+      if (isLive || it._favType === 'live') {
+        card.className = 'live-card';
+        const imgSrc = it.stream_icon || PLACEHOLDER_IMG;
+        card.innerHTML =
+          '<img class="live-logo" loading="lazy" src="' + escHtml(imgSrc) + '" onerror="this.src=\'' + PLACEHOLDER_IMG + '\'" />' +
+          '<div class="live-info">' +
+            '<div class="live-name">' + escHtml(it.name) + '</div>' +
+            '<span class="live-tag">● بث مباشر</span>' +
+          '</div>';
+      } else {
+        card.className = 'poster-card';
+        const imgSrc = it.stream_icon || it.cover || PLACEHOLDER_IMG;
+        const rating = it.rating ? '<span class="badge-rating">★ ' + escHtml(String(it.rating).slice(0, 3)) + '</span>' : '';
+        const sid = String(it.stream_id || it.series_id || '');
+        const hasRes = state.resumeMap[sid] ? '<span class="badge-resume">استكمال</span>' : '';
+        card.innerHTML =
+          '<div class="poster-img-wrap">' +
+            '<img loading="lazy" src="' + escHtml(imgSrc) + '" onerror="this.src=\'' + PLACEHOLDER_IMG + '\'" />' +
+            rating + hasRes +
+          '</div>' +
+          '<div class="poster-title">' + escHtml(it.name) + '</div>';
+      }
+
+      card.addEventListener('click', () => {
+        state.gridIdx = i;
+        activateGridItem(i);
+      });
+      frag.appendChild(card);
+    }
+    grid.appendChild(frag);
+  }
+
+  function ensureMoreRendered() {
+    if (state.gridIdx >= state.renderedLimit - 15 && state.renderedLimit < state.currentItems.length) {
+      state.renderedLimit += 60;
+      renderCurrentGrid(true);
+    }
+  }
+
+  function activateGridItem(idx) {
+    const it = state.currentItems[idx];
+    if (!it) return;
+    const effectiveType = it._favType || state.tab;
+
+    if (effectiveType === 'live') {
+      state.activeLiveList = state.currentItems;
+      state.activeLiveIndex = idx;
+      if (hasBridge) {
+        ServBridge.playStream('live', String(it.stream_id), 'm3u8', it.name || 'بث مباشر', state.user, state.pass, 0);
+      }
+    } else if (effectiveType === 'movies') {
+      openMovieModal(it);
+    } else if (effectiveType === 'series') {
+      openSeriesModal(it);
+    }
+  }
+
+  // ---------- Favorites ----------
+  function renderFavorites() {
+    document.getElementById('pageCount').textContent = state.favs.length;
+    state.currentItems = state.favs.map(f => ({
+      ...f.raw,
+      _favType: f.type
+    }));
+    state.gridIdx = 0;
+    state.renderedLimit = 60;
+    if (!state.currentItems.length) {
+      document.getElementById('contentScroll').innerHTML =
+        '<div class="center-msg">قائمة المفضلة فارغة حالياً — أضف أفلامك ومسلسلاتك المفضلة من صفحة التفاصيل ⭐</div>';
+      return;
+    }
+    const contentEl = document.getElementById('contentScroll');
+    contentEl.innerHTML = '<div id="itemsGrid" class="poster-grid"></div>';
+    const grid = document.getElementById('itemsGrid');
+    state.currentItems.forEach((it, i) => {
+      const card = document.createElement('div');
+      card.className = 'poster-card';
+      card.dataset.gidx = i;
+      const imgSrc = it.stream_icon || it.cover || PLACEHOLDER_IMG;
+      card.innerHTML =
+        '<div class="poster-img-wrap">' +
+          '<img loading="lazy" src="' + escHtml(imgSrc) + '" onerror="this.src=\'' + PLACEHOLDER_IMG + '\'" />' +
+          '<span class="badge-rating">' + (it._favType === 'series' ? 'مسلسل' : 'فيلم') + '</span>' +
+        '</div>' +
+        '<div class="poster-title">' + escHtml(it.name) + '</div>';
+      card.addEventListener('click', () => {
+        state.gridIdx = i;
+        activateGridItem(i);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // ---------- Search ----------
+  function renderSearchView() {
+    document.getElementById('pageCount').textContent = 'بحث';
+    const contentEl = document.getElementById('contentScroll');
+    contentEl.innerHTML =
+      '<div class="search-bar-box">' +
+        '<input id="searchInput" type="text" placeholder="اكتب اسم الفيلم، المسلسل أو القناة..." value="' + escHtml(state.searchQuery) + '" />' +
+        '<button id="searchBtn" class="search-btn">بحث</button>' +
+      '</div>' +
+      '<div id="searchResults"></div>';
+
+    const sInp = document.getElementById('searchInput');
+    const sBtn = document.getElementById('searchBtn');
+    sInp.addEventListener('blur', () => setInputMode(false));
+    sInp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sInp.blur();
+        setInputMode(false);
+        runSearch();
+      }
+    });
+    sBtn.addEventListener('click', runSearch);
+    state.currentItems = [];
+    state.searchFocus = 0;
+  }
+
+  async function runSearch() {
+    const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+    state.searchQuery = q;
+    const resEl = document.getElementById('searchResults');
+    if (q.length < 2) {
+      showToast('اكتب حرفين على الأقل للبحث');
+      return;
+    }
+    resEl.innerHTML = '<div class="center-msg"><div class="spinner"></div>جاري البحث في المكتبة...</div>';
+
+    // Search loaded cache first; if empty, fetch movies + series catalog
+    let pool = [];
+    for (const k in state.streamsCache) {
+      const type = k.startsWith('live_') ? 'live' : k.startsWith('movies_') ? 'movies' : 'series';
+      const arr = state.streamsCache[k] || [];
+      for (let i = 0; i < arr.length; i++) {
+        if ((arr[i].name || '').toLowerCase().includes(q)) {
+          pool.push({ ...arr[i], _favType: type });
+          if (pool.length >= 60) break;
+        }
+      }
+      if (pool.length >= 60) break;
+    }
+
+    if (pool.length < 15) {
+      try {
+        const [vods, sers] = await Promise.all([
+          apiCall('action=get_vod_streams').catch(() => []),
+          apiCall('action=get_series').catch(() => [])
+        ]);
+        if (Array.isArray(vods)) {
+          for (let i = 0; i < vods.length && pool.length < 60; i++) {
+            if ((vods[i].name || '').toLowerCase().includes(q)) {
+              pool.push({ ...vods[i], _favType: 'movies' });
+            }
+          }
+        }
+        if (Array.isArray(sers)) {
+          for (let i = 0; i < sers.length && pool.length < 60; i++) {
+            if ((sers[i].name || '').toLowerCase().includes(q)) {
+              pool.push({ ...sers[i], _favType: 'series' });
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    state.currentItems = pool;
+    document.getElementById('pageCount').textContent = pool.length;
+    if (!pool.length) {
+      resEl.innerHTML = '<div class="center-msg">لا توجد نتائج مطابقة لـ "' + escHtml(q) + '"</div>';
+      return;
+    }
+
+    resEl.innerHTML = '<div id="itemsGrid" class="poster-grid"></div>';
+    const grid = document.getElementById('itemsGrid');
+    pool.forEach((it, i) => {
+      const card = document.createElement('div');
+      card.className = 'poster-card';
+      card.dataset.gidx = i;
+      const imgSrc = it.stream_icon || it.cover || PLACEHOLDER_IMG;
+      const tag = it._favType === 'live' ? 'بث مباشر' : it._favType === 'series' ? 'مسلسل' : 'فيلم';
+      card.innerHTML =
+        '<div class="poster-img-wrap">' +
+          '<img loading="lazy" src="' + escHtml(imgSrc) + '" onerror="this.src=\'' + PLACEHOLDER_IMG + '\'" />' +
+          '<span class="badge-rating">' + tag + '</span>' +
+        '</div>' +
+        '<div class="poster-title">' + escHtml(it.name) + '</div>';
+      card.addEventListener('click', () => {
+        state.gridIdx = i;
+        activateGridItem(i);
+      });
+      grid.appendChild(card);
+    });
+    state.zone = 'grid';
+    state.gridIdx = 0;
+    applyFocus();
+  }
+
+  // ---------- Account ----------
+  function renderAccountView() {
+    document.getElementById('pageCount').textContent = 'نشط';
+    const ui = state.userInfo || {};
+    let expText = 'غير محدد';
+    if (ui.exp_date && Number(ui.exp_date) > 0) {
+      const d = new Date(Number(ui.exp_date) * 1000);
+      expText = d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+    }
+    document.getElementById('contentScroll').innerHTML =
+      '<div class="account-wrap">' +
+        '<div class="acc-grid">' +
+          '<div class="acc-stat"><div class="k">اسم المستخدم</div><div class="v">' + escHtml(state.user) + '</div></div>' +
+          '<div class="acc-stat"><div class="k">حالة الاشتراك</div><div class="v" style="color:#10B981">' + escHtml(ui.status || 'Active') + '</div></div>' +
+          '<div class="acc-stat"><div class="k">تاريخ الانتهاء</div><div class="v">' + escHtml(expText) + '</div></div>' +
+          '<div class="acc-stat"><div class="k">الأجهزة المسموحة</div><div class="v">' + escHtml(ui.max_connections || '1') + '</div></div>' +
+        '</div>' +
+        '<div class="acc-actions">' +
+          '<button id="btnLogout" class="btn-outline">تسجيل الخروج</button>' +
+          '<button id="btnExit" class="btn-danger">إغلاق التطبيق</button>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('btnLogout').addEventListener('click', doLogout);
+    document.getElementById('btnExit').addEventListener('click', () => {
+      if (hasBridge) ServBridge.exitApp();
+    });
+    state.accIdx = 0;
+  }
+
+  function doLogout() {
+    savePref('creds', '');
+    state.user = '';
+    state.pass = '';
+    state.categories = { live: null, movies: null, series: null };
+    state.streamsCache = {};
+    document.getElementById('appScreen').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    loginEls[0].value = '';
+    loginEls[1].value = '';
+    state.screen = 'login';
+    state.zone = 'login';
+    state.loginIdx = 0;
+    applyFocus();
+  }
+
+  // ---------- Movie & Series Modal ----------
+  function openMovieModal(movie) {
+    state.savedZoneBeforeModal = state.zone;
+    state.screen = 'modal';
+    state.modalData = { type: 'movies', item: movie };
+    state.modalZone = 'modal-actions';
+    state.modalActIdx = 0;
+
+    document.getElementById('detailModal').classList.remove('hidden');
+    document.getElementById('mPoster').src = movie.stream_icon || PLACEHOLDER_IMG;
+    document.getElementById('mPoster').onerror = function () { this.src = PLACEHOLDER_IMG; };
+    document.getElementById('mTitle').textContent = movie.name || '';
+    document.getElementById('mMeta').innerHTML =
+      '<span class="meta-pill">🎬 فيلم</span>' +
+      (movie.rating ? '<span class="meta-pill">★ ' + escHtml(movie.rating) + '</span>' : '') +
+      (movie.container_extension ? '<span class="meta-pill">' + escHtml(movie.container_extension.toUpperCase()) + '</span>' : '');
+    document.getElementById('mPlot').textContent = 'اضغط «تشغيل الفيلم» للمشاهدة الفورية بأعلى جودة على شاشة التلفزيون.';
+    document.getElementById('mSeasons').classList.add('hidden');
+    document.getElementById('mEpisodes').classList.add('hidden');
+
+    const sid = String(movie.stream_id);
+    const hasRes = state.resumeMap[sid] > 5000;
+    const faved = isFav('movies', sid);
+
+    const actionsEl = document.getElementById('mActions');
+    actionsEl.innerHTML =
+      '<button class="modal-btn primary" data-act="play">' + (hasRes ? '▶ استكمال المشاهدة' : '▶ تشغيل الفيلم') + '</button>' +
+      (hasRes ? '<button class="modal-btn" data-act="restart">↺ من البداية</button>' : '') +
+      '<button class="modal-btn" data-act="fav">' + (faved ? '★ إزالة من المفضلة' : '☆ إضافة للمفضلة') + '</button>' +
+      '<button class="modal-btn" data-act="close">رجوع</button>';
+
+    bindModalActions(movie, 'movies');
+    applyFocus();
+  }
+
+  async function openSeriesModal(series) {
+    state.savedZoneBeforeModal = state.zone;
+    state.screen = 'modal';
+    state.modalData = { type: 'series', item: series };
+    state.modalZone = 'modal-actions';
+    state.modalActIdx = 0;
+    state.modalSeaIdx = 0;
+    state.modalEpIdx = 0;
+    state.modalSeasonKeys = [];
+    state.modalEpisodes = [];
+
+    document.getElementById('detailModal').classList.remove('hidden');
+    document.getElementById('mPoster').src = series.cover || PLACEHOLDER_IMG;
+    document.getElementById('mPoster').onerror = function () { this.src = PLACEHOLDER_IMG; };
+    document.getElementById('mTitle').textContent = series.name || '';
+    document.getElementById('mMeta').innerHTML =
+      '<span class="meta-pill">🎞️ مسلسل</span>' +
+      (series.rating ? '<span class="meta-pill">★ ' + escHtml(series.rating) + '</span>' : '');
+    document.getElementById('mPlot').textContent = series.plot || 'جاري جلب المواسم والحلقات...';
+
+    const faved = isFav('series', series.series_id);
+    document.getElementById('mActions').innerHTML =
+      '<button class="modal-btn" data-act="fav">' + (faved ? '★ إزالة من المفضلة' : '☆ إضافة للمفضلة') + '</button>' +
+      '<button class="modal-btn" data-act="close">رجوع</button>';
+    bindModalActions(series, 'series');
+
+    const seaEl = document.getElementById('mSeasons');
+    const epEl = document.getElementById('mEpisodes');
+    seaEl.classList.remove('hidden');
+    epEl.classList.remove('hidden');
+    seaEl.innerHTML = '';
+    epEl.innerHTML = '<div class="center-msg" style="padding:20px">جاري تحميل الحلقات...</div>';
+    applyFocus();
+
+    try {
+      const info = await apiCall('action=get_series_info&series_id=' + encodeURIComponent(series.series_id));
+      if (info && info.info && info.info.plot) {
+        document.getElementById('mPlot').textContent = info.info.plot;
+      }
+      const epsObj = (info && info.episodes) ? info.episodes : {};
+      let keys = [];
+      let normalized = {};
+      if (Array.isArray(epsObj)) {
+        keys = ['1'];
+        normalized['1'] = epsObj;
+      } else {
+        keys = Object.keys(epsObj).sort((a, b) => Number(a) - Number(b));
+        normalized = epsObj;
+      }
+      state.modalData.episodesMap = normalized;
+      state.modalSeasonKeys = keys;
+
+      if (!keys.length) {
+        epEl.innerHTML = '<div class="center-msg" style="padding:20px">لا توجد حلقات متاحة حالياً</div>';
+        return;
+      }
+
+      seaEl.innerHTML = keys.map((k, i) =>
+        '<button class="season-tab" data-sidx="' + i + '">الموسم ' + escHtml(k) + '</button>'
+      ).join('');
+      Array.from(seaEl.children).forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          state.modalSeaIdx = i;
+          selectModalSeason(keys[i]);
+        });
+      });
+
+      selectModalSeason(keys[0]);
+      state.modalZone = 'modal-eps';
+      state.modalEpIdx = 0;
+      applyFocus();
+    } catch (e) {
+      epEl.innerHTML = '<div class="center-msg" style="padding:20px">تعذر تحميل الحلقات</div>';
+    }
+  }
+
+  function selectModalSeason(seasonKey) {
+    state.modalActiveSeason = seasonKey;
+    const keys = state.modalSeasonKeys;
+    document.querySelectorAll('#mSeasons .season-tab').forEach((el, i) => {
+      el.classList.toggle('active', keys[i] === seasonKey);
+    });
+    const eps = (state.modalData.episodesMap && state.modalData.episodesMap[seasonKey]) || [];
+    state.modalEpisodes = eps;
+    state.modalEpIdx = 0;
+
+    const epEl = document.getElementById('mEpisodes');
+    epEl.innerHTML = eps.map((ep, i) => {
+      const hasRes = state.resumeMap[String(ep.id)] > 5000 ? ' • استكمال' : '';
+      return '<div class="ep-item" data-epidx="' + i + '">' +
+        '<span>الحلقة ' + escHtml(ep.episode_num || (i + 1)) + ' — ' + escHtml(ep.title || '') + '</span>' +
+        '<span style="color:#10B981">▶' + hasRes + '</span>' +
+      '</div>';
+    }).join('');
+
+    Array.from(epEl.children).forEach((row, i) => {
+      row.addEventListener('click', () => playEpisode(i));
+    });
+  }
+
+  function playEpisode(idx) {
+    const ep = state.modalEpisodes[idx];
+    if (!ep || !hasBridge) return;
+    const sid = String(ep.id);
+    const res = state.resumeMap[sid] || 0;
+    const title = (state.modalData.item.name || '') + ' - ح' + (ep.episode_num || (idx + 1));
+    ServBridge.playStream('series', sid, ep.container_extension || 'mp4', title, state.user, state.pass, res);
+  }
+
+  function bindModalActions(item, type) {
+    Array.from(document.querySelectorAll('#mActions .modal-btn')).forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.act;
+        if (act === 'close') return closeModal();
+        if (act === 'fav') {
+          const id = type === 'series' ? item.series_id : item.stream_id;
+          toggleFav({ type, id, raw: item });
+          btn.textContent = isFav(type, id) ? '★ إزالة من المفضلة' : '☆ إضافة للمفضلة';
+          if (state.tab === 'favs') renderFavorites();
+          return;
+        }
+        if (act === 'play' || act === 'restart') {
+          const sid = String(item.stream_id);
+          const res = act === 'restart' ? 0 : (state.resumeMap[sid] || 0);
+          if (hasBridge) {
+            ServBridge.playStream('movie', sid, item.container_extension || 'mp4', item.name || 'فيلم', state.user, state.pass, res);
+          }
+        }
+      });
+    });
+  }
+
+  function closeModal() {
+    document.getElementById('detailModal').classList.add('hidden');
+    state.screen = 'app';
+    state.zone = state.savedZoneBeforeModal || 'grid';
+    applyFocus();
+  }
+
+  // ---------- Focus Engine ----------
+  function clearAllFocus() {
+    document.querySelectorAll('.tv-focus').forEach(el => el.classList.remove('tv-focus'));
+  }
+
+  function focusEl(el) {
+    clearAllFocus();
+    if (!el) return;
+    el.classList.add('tv-focus');
+    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
+
+  function getGridCols() {
+    return state.tab === 'live' ? 3 : 5;
+  }
+
+  function applyFocus() {
+    if (state.screen === 'login') {
+      focusEl(loginEls[state.loginIdx]);
+      return;
+    }
+
+    if (state.screen === 'modal') {
+      if (state.modalZone === 'modal-actions') {
+        const btns = document.querySelectorAll('#mActions .modal-btn');
+        state.modalActIdx = Math.max(0, Math.min(state.modalActIdx, btns.length - 1));
+        focusEl(btns[state.modalActIdx]);
+      } else if (state.modalZone === 'modal-seasons') {
+        const tabs = document.querySelectorAll('#mSeasons .season-tab');
+        state.modalSeaIdx = Math.max(0, Math.min(state.modalSeaIdx, tabs.length - 1));
+        focusEl(tabs[state.modalSeaIdx]);
+      } else if (state.modalZone === 'modal-eps') {
+        const eps = document.querySelectorAll('#mEpisodes .ep-item');
+        state.modalEpIdx = Math.max(0, Math.min(state.modalEpIdx, eps.length - 1));
+        focusEl(eps[state.modalEpIdx]);
+      }
+      return;
+    }
+
+    if (state.zone === 'sidebar') {
+      focusEl(navNodes[state.sideIdx]);
+    } else if (state.zone === 'cats') {
+      const cats = document.querySelectorAll('#catList .cat-item');
+      state.catIdx = Math.max(0, Math.min(state.catIdx, cats.length - 1));
+      focusEl(cats[state.catIdx]);
+    } else if (state.zone === 'grid') {
+      ensureMoreRendered();
+      const cards = document.querySelectorAll('#itemsGrid > div');
+      if (!cards.length) {
+        state.zone = hasCats() ? 'cats' : 'sidebar';
+        return applyFocus();
+      }
+      state.gridIdx = Math.max(0, Math.min(state.gridIdx, cards.length - 1));
+      focusEl(cards[state.gridIdx]);
+    } else if (state.zone === 'search') {
+      const target = state.searchFocus === 0
+        ? document.getElementById('searchInput')
+        : document.getElementById('searchBtn');
+      focusEl(target);
+    } else if (state.zone === 'account') {
+      const target = state.accIdx === 0
+        ? document.getElementById('btnLogout')
+        : document.getElementById('btnExit');
+      focusEl(target);
+    }
+  }
+
+  function hasCats() {
+    return state.tab === 'live' || state.tab === 'movies' || state.tab === 'series';
+  }
+
+  // ---------- Remote Key Handler ----------
+  window.__tvKey = function (key) {
+    if (state.screen === 'login') {
+      if (key === 'DOWN') state.loginIdx = Math.min(loginEls.length - 1, state.loginIdx + 1);
+      else if (key === 'UP') state.loginIdx = Math.max(0, state.loginIdx - 1);
+      else if (key === 'OK') {
+        if (state.loginIdx < 2) {
+          setInputMode(true);
+          loginEls[state.loginIdx].focus();
+          return;
+        } else {
+          doLogin();
+          return;
+        }
+      } else if (key === 'BACK') {
+        if (hasBridge) ServBridge.exitApp();
+        return;
+      }
+      applyFocus();
+      return;
+    }
+
+    if (state.screen === 'modal') {
+      if (key === 'BACK') return closeModal();
+
+      const actBtns = document.querySelectorAll('#mActions .modal-btn');
+      const seaTabs = document.querySelectorAll('#mSeasons .season-tab');
+      const epRows = document.querySelectorAll('#mEpisodes .ep-item');
+
+      if (state.modalZone === 'modal-actions') {
+        if (key === 'LEFT') state.modalActIdx = Math.min(actBtns.length - 1, state.modalActIdx + 1);
+        else if (key === 'RIGHT') state.modalActIdx = Math.max(0, state.modalActIdx - 1);
+        else if (key === 'DOWN' && seaTabs.length) state.modalZone = 'modal-seasons';
+        else if (key === 'OK') { actBtns[state.modalActIdx]?.click(); return; }
+      } else if (state.modalZone === 'modal-seasons') {
+        if (key === 'LEFT') state.modalSeaIdx = Math.min(seaTabs.length - 1, state.modalSeaIdx + 1);
+        else if (key === 'RIGHT') state.modalSeaIdx = Math.max(0, state.modalSeaIdx - 1);
+        else if (key === 'UP') state.modalZone = 'modal-actions';
+        else if (key === 'DOWN' && epRows.length) state.modalZone = 'modal-eps';
+        else if (key === 'OK') { seaTabs[state.modalSeaIdx]?.click(); }
+      } else if (state.modalZone === 'modal-eps') {
+        if (key === 'DOWN') state.modalEpIdx = Math.min(epRows.length - 1, state.modalEpIdx + 1);
+        else if (key === 'UP') {
+          if (state.modalEpIdx > 0) state.modalEpIdx--;
+          else state.modalZone = seaTabs.length ? 'modal-seasons' : 'modal-actions';
+        } else if (key === 'OK') { playEpisode(state.modalEpIdx); return; }
+      }
+      applyFocus();
+      return;
+    }
+
+    // MAIN APP SCREEN (RTL: RIGHT -> Sidebar, LEFT -> Cats -> Grid)
+    if (state.zone === 'sidebar') {
+      if (key === 'DOWN') state.sideIdx = (state.sideIdx + 1) % navNodes.length;
+      else if (key === 'UP') state.sideIdx = (state.sideIdx - 1 + navNodes.length) % navNodes.length;
+      else if (key === 'OK') {
+        switchTab(navNodes[state.sideIdx].dataset.tab);
+        return;
+      } else if (key === 'LEFT') {
+        if (hasCats() && document.querySelectorAll('#catList .cat-item').length) state.zone = 'cats';
+        else if (state.tab === 'search') state.zone = 'search';
+        else if (state.tab === 'account') state.zone = 'account';
+        else if (state.currentItems.length) state.zone = 'grid';
+      } else if (key === 'BACK') {
+        const now = Date.now();
+        if (now - state.lastBackTs < 2500) {
+          if (hasBridge) ServBridge.exitApp();
+        } else {
+          state.lastBackTs = now;
+          showToast('اضغط رجوع مرة أخرى للخروج من ServTV');
+        }
+        return;
+      }
+    } else if (state.zone === 'cats') {
+      const cats = document.querySelectorAll('#catList .cat-item');
+      if (key === 'DOWN') state.catIdx = Math.min(cats.length - 1, state.catIdx + 1);
+      else if (key === 'UP') state.catIdx = Math.max(0, state.catIdx - 1);
+      else if (key === 'RIGHT' || key === 'BACK') state.zone = 'sidebar';
+      else if (key === 'OK') {
+        selectCategory(state.tab, state.catIdx).then(() => {
+          if (state.currentItems.length) {
+            state.zone = 'grid';
+            applyFocus();
+          }
+        });
+        return;
+      } else if (key === 'LEFT') {
+        if (state.currentItems.length) state.zone = 'grid';
+      }
+    } else if (state.zone === 'grid') {
+      const cols = getGridCols();
+      const total = Math.min(state.currentItems.length, state.renderedLimit);
+      if (key === 'LEFT') {
+        if ((state.gridIdx + 1) % cols !== 0 && state.gridIdx + 1 < total) state.gridIdx++;
+      } else if (key === 'RIGHT') {
+        if (state.gridIdx % cols === 0) {
+          state.zone = hasCats() ? 'cats' : 'sidebar';
+        } else {
+          state.gridIdx--;
+        }
+      } else if (key === 'DOWN') {
+        if (state.gridIdx + cols < state.currentItems.length) {
+          state.gridIdx += cols;
+          ensureMoreRendered();
+        }
+      } else if (key === 'UP') {
+        if (state.gridIdx - cols >= 0) {
+          state.gridIdx -= cols;
+        } else if (state.tab === 'search') {
+          state.zone = 'search';
+        }
+      } else if (key === 'OK') {
+        activateGridItem(state.gridIdx);
+        return;
+      } else if (key === 'BACK') {
+        state.zone = hasCats() ? 'cats' : (state.tab === 'search' ? 'search' : 'sidebar');
+      }
+    } else if (state.zone === 'search') {
+      if (key === 'LEFT') state.searchFocus = 1;
+      else if (key === 'RIGHT') {
+        if (state.searchFocus === 1) state.searchFocus = 0;
+        else state.zone = 'sidebar';
+      } else if (key === 'DOWN' && state.currentItems.length) {
+        state.zone = 'grid';
+        state.gridIdx = 0;
+      } else if (key === 'BACK') {
+        state.zone = 'sidebar';
+      } else if (key === 'OK') {
+        if (state.searchFocus === 0) {
+          setInputMode(true);
+          document.getElementById('searchInput')?.focus();
+          return;
+        } else {
+          runSearch();
+          return;
+        }
+      }
+    } else if (state.zone === 'account') {
+      if (key === 'LEFT') state.accIdx = 1;
+      else if (key === 'RIGHT') {
+        if (state.accIdx === 1) state.accIdx = 0;
+        else state.zone = 'sidebar';
+      } else if (key === 'BACK') {
+        state.zone = 'sidebar';
+      } else if (key === 'OK') {
+        if (state.accIdx === 0) doLogout();
+        else if (hasBridge) ServBridge.exitApp();
+        return;
+      }
+    }
+
+    applyFocus();
+  };
+
+  // Desktop keyboard fallback for testing
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    const map = {
+      ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT',
+      Enter: 'OK', Escape: 'BACK', Backspace: 'BACK'
+    };
+    if (map[e.key]) {
+      e.preventDefault();
+      window.__tvKey(map[e.key]);
+    }
+  });
+
+  // ---------- Boot ----------
+  loadLocalData();
+  try {
+    const saved = JSON.parse(loadPref('creds') || 'null');
+    if (saved && saved.u && saved.p) {
+      loginEls[0].value = saved.u;
+      loginEls[1].value = saved.p;
+      doLogin();
+      return;
+    }
+  } catch (e) {}
+  applyFocus();
+})();
+</script>
+</body>
+</html>
